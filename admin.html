@@ -20,13 +20,14 @@ h1{margin:0}h2{margin:0;font-size:20px}
 .it{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding:8px 0}
 .meta{color:var(--mute);font-size:14px}
 #prev{display:flex;gap:8px;flex-wrap:wrap}#prev img{height:90px;border-radius:6px}
+.pw{-webkit-text-security:disc}.pw.show{-webkit-text-security:none}
 .msg{min-height:1.2em;font-size:14px}
 </style>
 </head>
 <body>
 <main>
 <h1>글쓰기 (관리자)</h1><p class="meta"><a href="./">← 블로그로 가기</a></p>
-<section id="login"><h2>관리자 비밀번호</h2><form id="lf"><input id="ap" type="password" autocomplete="current-password" required><p><button>들어가기</button></p><div class="msg" id="lm"></div></form></section>
+<section id="login"><h2>관리자 비밀번호</h2><form id="lf"><div style="display:flex;gap:8px"><input id="ap" type="text" class="pw" autocomplete="off" autocapitalize="off" spellcheck="false" required><button type="button" id="as" style="background:#fff;color:#7a6a5a;border:1px solid #eadccb">보기</button></div><p><button>들어가기</button></p><div class="msg" id="lm"></div></form></section>
 <div id="panel" hidden>
 <section><h2>새 글</h2><form id="pf" style="display:grid;gap:10px">
 <input id="pt" placeholder="제목" maxlength="120" required>
@@ -47,7 +48,8 @@ async function login(p) {
   AP = p; try { sessionStorage.setItem('ap', p); } catch (e) {}
   $('#login').hidden = true; $('#panel').hidden = false; load(); return true;
 }
-$('#lf').onsubmit = async e => { e.preventDefault(); try { if (!(await login($('#ap').value))) $('#lm').textContent = '비밀번호가 틀렸어요.'; } catch (x) { $('#lm').textContent = x.message; } };
+$('#lf').onsubmit = async e => { e.preventDefault(); try { if (!(await login($('#ap').value.trim()))) $('#lm').textContent = '비밀번호가 틀렸어요.'; } catch (x) { $('#lm').textContent = x.message; } };
+$('#as').onclick = () => { const s = $('#ap').classList.toggle('show'); $('#as').textContent = s ? '숨기기' : '보기'; };
 if (AP) login(AP).catch(() => {});
 
 // 사진을 가로 최대 1400px JPEG로 줄여서 올립니다 (만화처럼 긴 이미지는 세로 길이 유지)

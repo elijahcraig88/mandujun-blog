@@ -50,11 +50,12 @@ form.box{display:grid;gap:8px;margin-top:16px}
 #gate form{background:var(--card);border-radius:18px;padding:32px;width:min(100%,380px);display:grid;gap:12px;text-align:center}
 #gate h1{font:400 34px 'Gowun Dodum',sans-serif;margin:0}
 .err{color:#c0392b;font-size:14px;min-height:1.2em}
+.pw{-webkit-text-security:disc}.pw.show{-webkit-text-security:none}
 .empty{text-align:center;color:var(--mute);padding:40px 0}
 </style>
 </head>
 <body>
-<div id="gate"><form id="gf"><h1>만두준 블로그</h1><p class="meta">비밀번호를 입력하면 들어갈 수 있어요.</p><input id="gp" type="password" placeholder="비밀번호" autocomplete="current-password" required><button>입장하기</button><div class="err" id="ge"></div></form></div>
+<div id="gate"><form id="gf"><h1>만두준 블로그</h1><p class="meta">비밀번호를 입력하면 들어갈 수 있어요.</p><div class="row" style="flex-wrap:nowrap"><input id="gp" type="text" class="pw" placeholder="비밀번호" autocomplete="off" autocapitalize="off" spellcheck="false" required><button type="button" class="ghost" id="gs">보기</button></div><button>입장하기</button><div class="err" id="ge"></div></form></div>
 <div id="app" hidden>
 <header><div class="top"><h1>만두준 블로그</h1><p>사진과 만화를 올리는 작은 공간</p>
 <nav><a href="#" data-v="home">글 목록</a><a href="#guestbook" data-v="guestbook">방명록</a><a href="#hello" data-v="hello">인사말</a></nav></div></header>
@@ -79,8 +80,9 @@ async function enter(p) {
 }
 $('#gf').onsubmit = async e => {
   e.preventDefault(); $('#ge').textContent = '';
-  try { if (!(await enter($('#gp').value))) $('#ge').textContent = '비밀번호가 틀렸어요.'; } catch (x) { $('#ge').textContent = x.message; }
+  try { if (!(await enter($('#gp').value.trim()))) $('#ge').textContent = '비밀번호가 틀렸어요.'; } catch (x) { $('#ge').textContent = x.message; }
 };
+$('#gs').onclick = () => { const s = $('#gp').classList.toggle('show'); $('#gs').textContent = s ? '숨기기' : '보기'; };
 if (PW) enter(PW).catch(() => {});
 
 function nameForm(btn) {
