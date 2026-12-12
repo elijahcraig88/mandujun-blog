@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>글쓰기 · 만두준 블로그</title>
+<meta name="robots" content="noindex">
+<style>
+:root{--bg:#fff8ef;--ink:#2b2118;--mute:#7a6a5a;--line:#eadccb;--main:#e8743b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 'Noto Sans KR',sans-serif}
+main{max-width:820px;margin:auto;padding:24px 16px 60px}
+button,input,textarea{font:inherit;font-size:16px}
+button{cursor:pointer;border:0;border-radius:10px;padding:10px 16px;background:var(--main);color:#fff;font-weight:600;min-height:44px}
+button.del{background:#fff;color:#c0392b;border:1px solid #e3b3ad;padding:4px 10px;min-height:34px;font-size:14px}
+input,textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff}
+textarea{min-height:200px}
+section{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px;margin-top:18px;display:grid;gap:10px}
+h1{margin:0}h2{margin:0;font-size:20px}
+.it{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding:8px 0}
+.meta{color:var(--mute);font-size:14px}
+#prev{display:flex;gap:8px;flex-wrap:wrap}#prev img{height:90px;border-radius:6px}
+.msg{min-height:1.2em;font-size:14px}
+</style>
+</head>
+<body>
+<main>
+<h1>글쓰기 (관리자)</h1><p class="meta"><a href="./">← 블로그로 가기</a></p>
+<section id="login"><h2>관리자 비밀번호</h2><form id="lf"><input id="ap" type="password" autocomplete="current-password" required><p><button>들어가기</button></p><div class="msg" id="lm"></div></form></section>
+<div id="panel" hidden>
+<section><h2>새 글</h2><form id="pf" style="display:grid;gap:10px">
+<input id="pt" placeholder="제목" maxlength="120" required>
+<label class="meta">사진·만화 (여러 장 선택 가능, 선택한 순서대로 올라가요)<input id="pi" type="file" accept="image/*" multiple></label>
+<div id="prev"></div>
+<textarea id="pb" placeholder="본문"></textarea>
+<div><button id="pbtn">올리기</button></div><div class="msg" id="pm"></div></form></section>
+<section><h2>올린 글 · 댓글 관리</h2><div id="posts"></div></section>
+<section><h2>방명록 · 인사말 관리</h2><div id="notes"></div></section>
+</div>
+</main>
+<script src="app.js"></script>
+<script>
+{
+let AP = ''; try { AP = sessionStorage.getItem('ap') || ''; } catch (e) {}
+async function login(p) {
+  if (!(await rpc('is_admin', { apw: p }))) return false;
+  AP = p; try { sessionStorage.setItem('ap', p); } catch (e) {}
+  $('#login').hidden = true; $('#panel').hidden = false; load(); return true;
+}
+$('#lf').onsubmit = async e => { e.preventDefault(); try { if (!(await login($('#ap').value))) $('#lm').textContent = '비밀번호가 틀렸어요.'; } catch (x) { $('#lm').textContent = x.message; } };
+if (AP) login(AP).catch(() => {});
+
+// 사진을 가로 최대 1400px JPEG로 줄여서 올립니다 (만화처럼 긴 이미지는 세로 길이 유지)
+function shrink(file) {
+  return new Promise((ok, no) => {
+    const u = URL.createObjectURL(file), im = new Image();
+    im.onload = () => {
+      const s = Math.min(1, 1400 / im.width, 6000 / im.height), c = document.createElement('canvas');
+      c.width = Math.round(im.width * s); c.height = Math.round(im.height * s);
+      const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(u); ok(c.toDataURL('image/jpeg', 0.85));
+    };
+    im.onerror = () => no(new Error(file.name + ' 을(를) 읽을 수 없어요'));
+    im.src = u;
+  });
+}
+let shots = [];
+$('#pi').onchange = async () => {
+  $('#pm').textContent = '사진 준비 중…';
+  try { shots = await Promise.all([...$('#pi').files].map(shrink)); $('#pm').textContent = ''; } catch (x) { $('#pm').textContent = x.message; shots = []; }
+  $('#prev').innerHTML = ''; shots.forEach(s => { const i = new Image(); i.src = s; $('#prev').append(i); });
+};
+$('#pf').onsubmit = async e => {
+  e.preventDefault(); const b = $('#pbtn'); b.disabled = true;
+  try {
+    const id = await rpc('admin_add_post', { apw: AP, t: $('#pt').value.trim(), b: $('#pb').value });
+    for (let i = 0; i < shots.length; i++) { $('#pm').textContent = `사진 올리는 중 ${i + 1}/${shots.length}`; await rpc('admin_add_image', { apw: AP, pid: id, o: i, d: shots[i] }); }
+    $('#pm').textContent = '올렸어요!'; $('#pf').reset(); shots = []; $('#prev').innerHTML = ''; load();
+  } catch (x) { $('#pm').textContent = x.message; }
+  b.disabled = false;
+};
+async function del(what, id, label) {
+  const b = event.currentTarget;
+  if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = '정말 삭제?'; return; }
+  await rpc('admin_delete', { apw: AP, what, tid: id }); load();
+}
+window.del = del;
+async function load() {
+  const ps = await rpc('list_posts', { pw: AP });
+  const full = await Promise.all(ps.map(p => rpc('get_post', { pw: AP, pid: p.id, me: 'admin-view' })));
+  $('#posts').innerHTML = full.length ? full.map(p => `<div class="it"><div><b>${esc(p.title)}</b> <span class="meta">${fmt(p.created_at)} · ♥ ${+p.likes}</span>
+    ${p.comments.map(c => `<div class="it"><span>${esc(c.name)}: ${esc(c.body)}</span><button class="del" onclick="del('comment',${+c.id})">댓글 삭제</button></div>`).join('')}</div>
+    <button class="del" onclick="del('post',${+p.id})">글 삭제</button></div>`).join('') : '<p class="meta">아직 글이 없어요.</p>';
+  const [g, h] = await Promise.all([rpc('list_notes', { pw: AP, k: 'guestbook' }), rpc('list_notes', { pw: AP, k: 'hello' })]);
+  const all = [...g.map(n => ({ ...n, k: '방명록' })), ...h.map(n => ({ ...n, k: '인사말' }))];
+  $('#notes').innerHTML = all.length ? all.map(n => `<div class="it"><span><span class="meta">[${n.k}]</span> ${esc(n.name)}: ${esc(n.body)}</span><button class="del" onclick="del('note',${+n.id})">삭제</button></div>`).join('') : '<p class="meta">아직 없어요.</p>';
+}
+}
+</script>
+</body>
+</html>
