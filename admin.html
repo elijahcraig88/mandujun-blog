@@ -46,7 +46,7 @@ let AP = ''; try { AP = sessionStorage.getItem('ap') || ''; } catch (e) {}
 async function login(p) {
   if (!(await rpc('is_admin', { apw: p }))) return false;
   AP = p; try { sessionStorage.setItem('ap', p); } catch (e) {}
-  $('#login').hidden = true; $('#panel').hidden = false; load(); return true;
+  $('#login').hidden = true; $('#login').style.display = 'none'; $('#panel').hidden = false; $('#panel').style.display = 'block'; load(); return true;
 }
 $('#lf').onsubmit = async e => { e.preventDefault(); try { if (!(await login($('#ap').value.trim()))) $('#lm').textContent = '비밀번호가 틀렸어요.'; } catch (x) { $('#lm').textContent = x.message; } };
 $('#as').onclick = () => { const s = $('#ap').classList.toggle('show'); $('#as').textContent = s ? '숨기기' : '보기'; };

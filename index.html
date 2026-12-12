@@ -78,7 +78,7 @@ const v = $('#view');
 async function enter(p) {
   if (!(await rpc('check_pw', { pw: p }))) return false;
   PW = p; try { sessionStorage.setItem('pw', p); } catch (e) {}
-  $('#gate').hidden = true; $('#app').hidden = false; route(); return true;
+  $('#gate').hidden = true; $('#gate').style.display = 'none'; $('#app').hidden = false; $('#app').style.display = 'block'; route(); return true;
 }
 $('#gf').onsubmit = async e => {
   e.preventDefault(); $('#ge').textContent = '확인 중…';
