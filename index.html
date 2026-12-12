@@ -50,7 +50,7 @@ form.box{display:grid;gap:8px;margin-top:16px}
 #gate form{background:var(--card);border-radius:18px;padding:32px;width:min(100%,380px);display:grid;gap:12px;text-align:center}
 #gate h1{font:400 34px 'Gowun Dodum',sans-serif;margin:0}
 .err{color:#c0392b;font-size:14px;min-height:1.2em}
-.pw{-webkit-text-security:disc}.pw.show{-webkit-text-security:none}
+#gs{flex:none;white-space:nowrap}.pw{-webkit-text-security:disc}.pw.show{-webkit-text-security:none}
 .empty{text-align:center;color:var(--mute);padding:40px 0}
 </style>
 </head>
@@ -61,13 +61,15 @@ form.box{display:grid;gap:8px;margin-top:16px}
 <nav><a href="#" data-v="home">글 목록</a><a href="#guestbook" data-v="guestbook">방명록</a><a href="#hello" data-v="hello">인사말</a></nav></div></header>
 <main id="view"></main>
 </div>
-<script src="app.js"></script>
+<script src="app.js?v=4"></script>
 <script>
 {
 let PW = '';
 try { PW = sessionStorage.getItem('pw') || ''; } catch (e) {}
+const newId = () => 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 12);
 let ME = '';
-try { ME = localStorage.getItem('me') || ''; if (!ME) { ME = crypto.randomUUID(); localStorage.setItem('me', ME); } } catch (e) { ME = crypto.randomUUID(); }
+try { ME = localStorage.getItem('me') || ''; } catch (e) {}
+if (!ME) { ME = newId(); try { localStorage.setItem('me', ME); } catch (e) {} }
 let NAME = ''; try { NAME = localStorage.getItem('name') || ''; } catch (e) {}
 const imgCache = {};
 async function img(id) { if (!imgCache[id]) imgCache[id] = rpc('get_image', { pw: PW, iid: id }); return imgCache[id]; }
@@ -79,8 +81,8 @@ async function enter(p) {
   $('#gate').hidden = true; $('#app').hidden = false; route(); return true;
 }
 $('#gf').onsubmit = async e => {
-  e.preventDefault(); $('#ge').textContent = '';
-  try { if (!(await enter($('#gp').value.trim()))) $('#ge').textContent = '비밀번호가 틀렸어요.'; } catch (x) { $('#ge').textContent = x.message; }
+  e.preventDefault(); $('#ge').textContent = '확인 중…';
+  try { $('#ge').textContent = (await enter($('#gp').value.trim())) ? '' : '비밀번호가 틀렸어요.'; } catch (x) { $('#ge').textContent = '연결 오류: ' + x.message; }
 };
 $('#gs').onclick = () => { const s = $('#gp').classList.toggle('show'); $('#gs').textContent = s ? '숨기기' : '보기'; };
 if (PW) enter(PW).catch(() => {});
