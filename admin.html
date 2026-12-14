@@ -19,7 +19,15 @@ section{background:#fff;border:1px solid var(--line);border-radius:14px;padding:
 h1{margin:0}h2{margin:0;font-size:20px}
 .it{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding:8px 0}
 .meta{color:var(--mute);font-size:14px}
-#prev{display:flex;gap:8px;flex-wrap:wrap}#prev img{height:90px;border-radius:6px}
+#prev{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+.tile{border:2px solid var(--line);border-radius:10px;padding:6px;background:#fff;cursor:grab;position:relative}
+.tile.drag{opacity:.4}.tile.over{border-color:var(--main)}
+.tile img{display:block;width:100%;height:110px;object-fit:cover;border-radius:6px;pointer-events:none}
+.tile .n{position:absolute;top:10px;left:10px;background:var(--main);color:#fff;border-radius:12px;padding:0 8px;font-size:13px;font-weight:700}
+.tile .ctl{display:flex;gap:4px;margin-top:6px}
+.tile .ctl button{flex:1;min-height:34px;padding:0;background:#fff;color:var(--ink);border:1px solid var(--line);font-size:15px}
+.tile .ctl button.x{color:#c0392b}
+.tile .ctl button:disabled{opacity:.3}
 .pw{-webkit-text-security:disc}.pw.show{-webkit-text-security:none}
 .msg{min-height:1.2em;font-size:14px}
 </style>
@@ -32,7 +40,8 @@ h1{margin:0}h2{margin:0;font-size:20px}
 <section><h2>새 글</h2><form id="pf" style="display:grid;gap:10px">
 <select id="pc" style="font-size:16px;padding:10px;border:1px solid #eadccb;border-radius:10px;background:#fff"><option>히키들은 푸르다</option><option selected>자유생각 게시판</option><option>위스키 리뷰</option><option>만두생각</option></select>
 <input id="pt" placeholder="제목" maxlength="120" required>
-<label class="meta">사진·만화 (여러 장 선택 가능, 선택한 순서대로 올라가요)<input id="pi" type="file" accept="image/*" multiple></label>
+<label class="meta">사진·만화 (여러 장 선택 가능, 다시 고르면 뒤에 추가돼요)<input id="pi" type="file" accept="image/*" multiple></label>
+<p class="meta" id="ph" hidden style="margin:0">아래 번호 순서대로 올라가요. 사진을 끌어서 옮기거나 ◀ ▶ 버튼으로 순서를 바꾸고, ✕로 뺄 수 있어요.</p>
 <div id="prev"></div>
 <textarea id="pb" placeholder="본문"></textarea>
 <div><button id="pbtn">올리기</button></div><div class="msg" id="pm"></div></form></section>
@@ -68,17 +77,35 @@ function shrink(file) {
   });
 }
 let shots = [];
+function drawShots() {
+  $('#ph').hidden = !shots.length;
+  $('#prev').innerHTML = shots.map((s, i) => `<div class="tile" draggable="true" data-i="${i}"><span class="n">${i + 1}</span><img src="${s}" alt="">
+    <div class="ctl"><button type="button" data-m="-1" ${i ? '' : 'disabled'} aria-label="앞으로">◀</button><button type="button" class="x" data-m="x" aria-label="빼기">✕</button><button type="button" data-m="1" ${i < shots.length - 1 ? '' : 'disabled'} aria-label="뒤로">▶</button></div></div>`).join('');
+}
+function move(from, to) { const [s] = shots.splice(from, 1); shots.splice(to, 0, s); drawShots(); }
+$('#prev').onclick = e => {
+  const b = e.target.closest('button[data-m]'); if (!b) return;
+  const i = +b.closest('.tile').dataset.i;
+  if (b.dataset.m === 'x') { shots.splice(i, 1); drawShots(); } else move(i, i + +b.dataset.m);
+};
+let dragI = -1;
+$('#prev').ondragstart = e => { const t = e.target.closest('.tile'); if (!t) return; dragI = +t.dataset.i; t.classList.add('drag'); e.dataTransfer.effectAllowed = 'move'; };
+$('#prev').ondragover = e => { const t = e.target.closest('.tile'); if (!t) return; e.preventDefault(); document.querySelectorAll('.tile.over').forEach(x => x.classList.remove('over')); t.classList.add('over'); };
+$('#prev').ondrop = e => { const t = e.target.closest('.tile'); if (!t || dragI < 0) return; e.preventDefault(); move(dragI, +t.dataset.i); dragI = -1; };
+$('#prev').ondragend = () => { dragI = -1; document.querySelectorAll('.tile').forEach(x => x.classList.remove('drag', 'over')); };
 $('#pi').onchange = async () => {
+  const files = [...$('#pi').files].sort((a, b) => a.name.localeCompare(b.name, 'ko', { numeric: true }));
+  if (!files.length) return;
   $('#pm').textContent = '사진 준비 중…';
-  try { shots = await Promise.all([...$('#pi').files].map(shrink)); $('#pm').textContent = ''; } catch (x) { $('#pm').textContent = x.message; shots = []; }
-  $('#prev').innerHTML = ''; shots.forEach(s => { const i = new Image(); i.src = s; $('#prev').append(i); });
+  try { shots = shots.concat(await Promise.all(files.map(shrink))); $('#pm').textContent = ''; } catch (x) { $('#pm').textContent = x.message; }
+  $('#pi').value = ''; drawShots();
 };
 $('#pf').onsubmit = async e => {
   e.preventDefault(); const b = $('#pbtn'); b.disabled = true;
   try {
     const id = await rpc('admin_add_post', { apw: AP, t: $('#pt').value.trim(), b: $('#pb').value, cat: $('#pc').value });
     for (let i = 0; i < shots.length; i++) { $('#pm').textContent = `사진 올리는 중 ${i + 1}/${shots.length}`; await rpc('admin_add_image', { apw: AP, pid: id, o: i, d: shots[i] }); }
-    $('#pm').textContent = '올렸어요!'; $('#pf').reset(); shots = []; $('#prev').innerHTML = ''; load();
+    $('#pm').textContent = '올렸어요!'; $('#pf').reset(); shots = []; drawShots(); load();
   } catch (x) { $('#pm').textContent = x.message; }
   b.disabled = false;
 };
