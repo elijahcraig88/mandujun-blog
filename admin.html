@@ -30,6 +30,7 @@ h1{margin:0}h2{margin:0;font-size:20px}
 <section id="login"><h2>관리자 비밀번호</h2><form id="lf"><div style="display:flex;gap:8px"><input id="ap" type="text" class="pw" autocomplete="off" autocapitalize="off" spellcheck="false" required><button type="button" id="as" style="background:#fff;color:#7a6a5a;border:1px solid #eadccb">보기</button></div><p><button>들어가기</button></p><div class="msg" id="lm"></div></form></section>
 <div id="panel" hidden>
 <section><h2>새 글</h2><form id="pf" style="display:grid;gap:10px">
+<select id="pc" style="font-size:16px;padding:10px;border:1px solid #eadccb;border-radius:10px;background:#fff"><option>히키들은 푸르다</option><option selected>자유생각 게시판</option><option>위스키 리뷰</option><option>만두생각</option></select>
 <input id="pt" placeholder="제목" maxlength="120" required>
 <label class="meta">사진·만화 (여러 장 선택 가능, 선택한 순서대로 올라가요)<input id="pi" type="file" accept="image/*" multiple></label>
 <div id="prev"></div>
@@ -75,7 +76,7 @@ $('#pi').onchange = async () => {
 $('#pf').onsubmit = async e => {
   e.preventDefault(); const b = $('#pbtn'); b.disabled = true;
   try {
-    const id = await rpc('admin_add_post', { apw: AP, t: $('#pt').value.trim(), b: $('#pb').value });
+    const id = await rpc('admin_add_post', { apw: AP, t: $('#pt').value.trim(), b: $('#pb').value, cat: $('#pc').value });
     for (let i = 0; i < shots.length; i++) { $('#pm').textContent = `사진 올리는 중 ${i + 1}/${shots.length}`; await rpc('admin_add_image', { apw: AP, pid: id, o: i, d: shots[i] }); }
     $('#pm').textContent = '올렸어요!'; $('#pf').reset(); shots = []; $('#prev').innerHTML = ''; load();
   } catch (x) { $('#pm').textContent = x.message; }
@@ -90,7 +91,7 @@ window.del = del;
 async function load() {
   const ps = await rpc('list_posts', { pw: AP });
   const full = await Promise.all(ps.map(p => rpc('get_post', { pw: AP, pid: p.id, me: 'admin-view' })));
-  $('#posts').innerHTML = full.length ? full.map(p => `<div class="it"><div><b>${esc(p.title)}</b> <span class="meta">${fmt(p.created_at)} · ♥ ${+p.likes}</span>
+  $('#posts').innerHTML = full.length ? full.map(p => `<div class="it"><div><span class="meta">[${esc(p.category)}]</span> <b>${esc(p.title)}</b> <span class="meta">${fmt(p.created_at)} · ♥ ${+p.likes}</span>
     ${p.comments.map(c => `<div class="it"><span>${esc(c.name)}: ${esc(c.body)}</span><button class="del" onclick="del('comment',${+c.id})">댓글 삭제</button></div>`).join('')}</div>
     <button class="del" onclick="del('post',${+p.id})">글 삭제</button></div>`).join('') : '<p class="meta">아직 글이 없어요.</p>';
   const [g, h] = await Promise.all([rpc('list_notes', { pw: AP, k: 'guestbook' }), rpc('list_notes', { pw: AP, k: 'hello' })]);

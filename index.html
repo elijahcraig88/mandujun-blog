@@ -42,14 +42,15 @@ textarea{min-height:84px;resize:vertical}
 .box{background:var(--card);border:1px solid var(--line)}
 aside .box{padding:22px 20px;margin-bottom:14px}
 .prof{text-align:center}
-.prof svg{width:96px;height:96px;border-radius:50%;background:var(--soft);border:3px solid #fff;box-shadow:0 0 0 1px var(--line)}
+.pimg{display:block;margin:auto;object-fit:cover}
+.prof .pimg{width:110px;height:110px;border-radius:50%;background:var(--soft);border:3px solid #fff;box-shadow:0 0 0 1px var(--line)}
 .prof h2{margin:10px 0 2px;font-size:17px}
 .prof p{margin:0;color:var(--sub);font-size:13px}
 .stat{display:flex;justify-content:center;gap:18px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
 .stat b{display:block;color:var(--ink);font-size:16px}
 aside h3{font-size:13px;color:var(--mute);margin:0 0 8px;font-weight:500}
 .cat a{display:flex;justify-content:space-between;padding:7px 0;color:var(--sub);font-size:14px;border-bottom:1px dashed var(--line)}
-.cat a:last-child{border:0}.cat a.on{color:var(--main);font-weight:700}
+.cat a:last-child{border:0}.cat a.sub{padding-left:14px}.cat a.sub::before{content:'└ ';color:#ccc;margin-right:4px}.cat a.sub{justify-content:flex-start}.cat a.sub span{margin-left:auto}.cat a.on{color:var(--main);font-weight:700}
 .recent a{display:block;padding:6px 0;font-size:13px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .recent a:hover,.cat a:hover{color:var(--main)}
 
@@ -70,7 +71,7 @@ article{padding:34px clamp(18px,5vw,56px) 40px}
 .crumb{color:var(--main);font-size:13px}
 article h2{font:700 30px/1.35 'Noto Sans KR',sans-serif;margin:8px 0 14px}
 .by{display:flex;align-items:center;gap:10px;padding-bottom:18px;border-bottom:1px solid var(--line)}
-.by svg{width:34px;height:34px;border-radius:50%;background:var(--soft)}
+.by .pimg{width:38px;height:38px;border-radius:50%;margin:0}
 .by b{font-size:14px}
 article img{display:block;max-width:100%;height:auto;margin:22px auto;border-radius:2px}
 article .body{white-space:pre-wrap;margin:26px 0;font-size:16px;line-height:1.9}
@@ -102,7 +103,7 @@ footer{text-align:center;color:var(--mute);font-size:12px;padding:0 0 30px}
 /* 입장 */
 #gate{min-height:100vh;display:grid;place-items:center;padding:16px;background:linear-gradient(120deg,#f59a5e,#e8743b 55%,#d65f2a)}
 #gate form{background:#fff;border-radius:10px;padding:34px 30px;width:min(100%,380px);display:grid;gap:12px;text-align:center;box-shadow:0 10px 40px #0002}
-#gate svg{width:84px;height:84px;margin:auto;border-radius:50%;background:var(--soft)}
+#gate .pimg{width:96px;height:96px;border-radius:50%}
 #gate h1{font:700 28px 'Gowun Batang',serif;margin:0}
 #gate .row{flex-wrap:nowrap}#gs{flex:none;background:#fff;color:var(--sub);border:1px solid var(--line)}
 </style>
@@ -110,7 +111,7 @@ footer{text-align:center;color:var(--mute);font-size:12px;padding:0 0 30px}
 <body>
 <svg width="0" height="0" style="position:absolute"><symbol id="mandu" viewBox="0 0 100 100"><path d="M14 64c0-20 16-36 36-36s36 16 36 36c0 7-6 10-14 10H28c-8 0-14-3-14-10z" fill="#fff" stroke="#e3c9a8" stroke-width="3"/><path d="M30 34c4 8 4 16 2 24M42 29c3 9 3 18 1 27M58 29c-3 9-3 18-1 27M70 34c-4 8-4 16-2 24" stroke="#ecd6b8" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="40" cy="60" r="3" fill="#3a2a1a"/><circle cx="60" cy="60" r="3" fill="#3a2a1a"/><path d="M45 66q5 4 10 0" stroke="#3a2a1a" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="33" cy="66" r="4" fill="#f7b3a0"/><circle cx="67" cy="66" r="4" fill="#f7b3a0"/></symbol></svg>
 
-<div id="gate"><form id="gf"><svg><use href="#mandu"/></svg><h1>만두준 블로그</h1><p class="meta">비밀번호를 입력하면 들어갈 수 있어요.</p>
+<div id="gate"><form id="gf"><img class="pimg" src="profile.jpg" alt=""><h1>만두준 블로그</h1><p class="meta">비밀번호를 입력하면 들어갈 수 있어요.</p>
 <div class="row"><input id="gp" type="text" class="pw" placeholder="비밀번호" autocomplete="off" autocapitalize="off" spellcheck="false" required><button type="button" id="gs">보기</button></div>
 <button>입장하기</button><div class="err" id="ge"></div></form></div>
 
@@ -119,10 +120,9 @@ footer{text-align:center;color:var(--mute);font-size:12px;padding:0 0 30px}
 <div class="cover"><div><h1>만두준 블로그</h1><p>사진과 만화를 올리는 작은 공간</p></div></div>
 <div class="wrap">
 <aside>
- <div class="box prof"><svg><use href="#mandu"/></svg><h2>만두준</h2><p>사진 찍고 만화 그리는 사람</p>
+ <div class="box prof"><img class="pimg" src="profile.jpg" alt="만두준 프로필"><h2>만두준</h2><p>사진 찍고 만화 그리는 사람</p>
   <div class="stat"><span><b id="sP">0</b>글</span><span><b id="sC">0</b>댓글</span><span><b id="sL">0</b>공감</span></div></div>
- <div class="box"><h3>카테고리</h3><div class="cat">
-  <a href="#" data-v="home">전체글 <span id="cP">0</span></a><a href="#guestbook" data-v="guestbook">방명록 <span>✎</span></a><a href="#hello" data-v="hello">인사말 <span>✎</span></a></div></div>
+ <div class="box"><h3>카테고리</h3><div class="cat" id="cats"></div></div>
  <div class="box"><h3>최근 글</h3><div class="recent" id="recent"><span class="meta">아직 없어요</span></div></div>
 </aside>
 <main class="box" id="view"></main>
@@ -151,7 +151,7 @@ async function enter(p) {
   if (!(await rpc('check_pw', { pw: p }))) return false;
   PW = p; try { sessionStorage.setItem('pw', p); } catch (e) {}
   $('#gate').hidden = true; $('#gate').style.display = 'none'; $('#app').hidden = false; $('#app').style.display = 'block';
-  route(); side(); return true;
+  drawCats(); route(); side(); return true;
 }
 $('#gf').onsubmit = async e => {
   e.preventDefault(); $('#ge').textContent = '확인 중…';
@@ -160,11 +160,21 @@ $('#gf').onsubmit = async e => {
 $('#gs').onclick = () => { const s = $('#gp').classList.toggle('show'); $('#gs').textContent = s ? '숨기기' : '보기'; };
 if (PW) enter(PW).catch(() => {});
 
+const CATS = ['히키들은 푸르다', '자유생각 게시판', '위스키 리뷰', '만두생각'];
+const catKey = c => 'cat-' + (CATS.indexOf(c) + 1);
 let POSTS = [];
+function drawCats() {
+  const n = c => POSTS.filter(p => p.category === c).length;
+  $('#cats').innerHTML = `<a href="#" data-v="home">전체글 <span>${POSTS.length}</span></a>`
+    + CATS.map(c => `<a class="sub" href="#${catKey(c)}" data-v="${catKey(c)}">${esc(c)} <span>${n(c)}</span></a>`).join('')
+    + '<a href="#guestbook" data-v="guestbook">방명록 <span>✎</span></a><a href="#hello" data-v="hello">인사말 <span>✎</span></a>';
+  mark();
+}
 async function side() {
   try {
     POSTS = await rpc('list_posts', { pw: PW });
-    $('#sP').textContent = POSTS.length; $('#cP').textContent = POSTS.length;
+    drawCats();
+    $('#sP').textContent = POSTS.length;
     $('#sC').textContent = POSTS.reduce((a, p) => a + +p.comments, 0);
     $('#sL').textContent = POSTS.reduce((a, p) => a + +p.likes, 0);
     $('#recent').innerHTML = POSTS.length ? POSTS.slice(0, 5).map(p => `<a href="#post-${+p.id}">${esc(p.title)}</a>`).join('') : '<span class="meta">아직 없어요</span>';
@@ -183,12 +193,13 @@ function bindForm(send, after) {
   };
 }
 
-async function home() {
+async function home(cat) {
   v.innerHTML = '<p class="empty">불러오는 중…</p>';
-  const ps = await rpc('list_posts', { pw: PW });
-  v.innerHTML = `<div class="head"><h2>전체글</h2><span>${ps.length}개의 글</span></div>` + (ps.length ? ps.map(p => `
+  let ps = await rpc('list_posts', { pw: PW });
+  if (cat) ps = ps.filter(p => p.category === cat);
+  v.innerHTML = `<div class="head"><h2>${esc(cat || '전체글')}</h2><span>${ps.length}개의 글</span></div>` + (ps.length ? ps.map(p => `
    <a class="item" href="#post-${+p.id}"><div class="tx"><h3>${esc(p.title)}</h3><p>${esc(p.excerpt)}</p>
-   <div class="meta">${day(p.created_at)}<i>|</i>공감 ${+p.likes}<i>|</i>댓글 ${+p.comments}</div></div>${p.thumb ? `<div class="th" data-img="${esc(p.thumb)}"></div>` : ''}</a>`).join('')
+   <div class="meta">${cat ? '' : esc(p.category) + '<i>|</i>'}${day(p.created_at)}<i>|</i>공감 ${+p.likes}<i>|</i>댓글 ${+p.comments}</div></div>${p.thumb ? `<div class="th" data-img="${esc(p.thumb)}"></div>` : ''}</a>`).join('')
    : '<p class="empty">아직 올라온 글이 없어요.</p>');
   v.querySelectorAll('[data-img]').forEach(async d => { const s = await img(d.dataset.img); if (s && s.startsWith('data:image/')) d.style.backgroundImage = `url("${s}")`; });
 }
@@ -198,8 +209,8 @@ async function post(id, keep) {
   const p = await rpc('get_post', { pw: PW, pid: id, me: ME });
   if (!p) { v.innerHTML = '<p class="empty">글을 찾을 수 없어요.</p>'; return; }
   const y = scrollY;
-  v.innerHTML = `<article><a class="crumb" href="#">전체글</a><h2>${esc(p.title)}</h2>
-   <div class="by"><svg><use href="#mandu"/></svg><div><b>만두준</b><div class="meta">${fmt(p.created_at)}</div></div></div>
+  v.innerHTML = `<article><a class="crumb" href="#${catKey(p.category)}">${esc(p.category)}</a><h2>${esc(p.title)}</h2>
+   <div class="by"><img class="pimg" src="profile.jpg" alt=""><div><b>만두준</b><div class="meta">${fmt(p.created_at)}</div></div></div>
    ${p.images.map(i => `<img data-i="${esc(i)}" alt="">`).join('')}<div class="body">${esc(p.body)}</div>
    <div class="react"><button class="heart ${p.liked ? 'on' : ''}" id="pl">${p.liked ? '♥' : '♡'} 공감 <s>${+p.likes}</s></button><button class="heart" onclick="location.hash=''">목록</button></div></article>
    <div class="cmts"><h3>댓글 <em>${p.comments.length}</em></h3>
@@ -225,12 +236,16 @@ async function wall(k) {
   bindForm((n, t) => rpc('add_note', { pw: PW, k, nm: n, txt: t }), () => wall(k));
 }
 
+function mark() {
+  const h = location.hash.slice(1), m = /^post-/.test(h);
+  const cur = m ? 'home' : (h === 'guestbook' || h === 'hello' || /^cat-[1-4]$/.test(h)) ? h : 'home';
+  document.querySelectorAll('[data-v]').forEach(a => a.classList.toggle('on', a.dataset.v === cur));
+}
 function route() {
   if (!PW) return;
-  const h = location.hash.slice(1), m = h.match(/^post-(\d+)$/);
-  const view = m ? 'post' : (h === 'guestbook' || h === 'hello') ? h : 'home';
-  document.querySelectorAll('[data-v]').forEach(a => a.classList.toggle('on', a.dataset.v === (view === 'post' ? 'home' : view)));
-  const job = m ? post(+m[1]) : view === 'home' ? home() : wall(view);
+  const h = location.hash.slice(1), m = h.match(/^post-(\d+)$/), c = h.match(/^cat-([1-4])$/);
+  mark();
+  const job = m ? post(+m[1]) : c ? home(CATS[c[1] - 1]) : (h === 'guestbook' || h === 'hello') ? wall(h) : home();
   job.catch(e => { v.innerHTML = `<p class="empty">${esc(e.message)}</p>`; });
   scrollTo(0, 0);
 }
