@@ -46,6 +46,7 @@ h1{margin:0}h2{margin:0;font-size:20px}
 <textarea id="pb" placeholder="본문"></textarea>
 <div><button id="pbtn">올리기</button></div><div class="msg" id="pm"></div></form></section>
 <section><h2>올린 글 · 댓글 관리</h2><div id="posts"></div></section>
+<section><h2>히키게시판 관리</h2><div id="board"></div></section>
 <section><h2>방명록 · 인사말 관리</h2><div id="notes"></div></section>
 </div>
 </main>
@@ -123,6 +124,11 @@ async function load() {
     <button class="del" onclick="del('post',${+p.id})">글 삭제</button></div>`).join('') : '<p class="meta">아직 글이 없어요.</p>';
   const [g, h] = await Promise.all([rpc('list_notes', { pw: AP, k: 'guestbook' }), rpc('list_notes', { pw: AP, k: 'hello' })]);
   const all = [...g.map(n => ({ ...n, k: '방명록' })), ...h.map(n => ({ ...n, k: '인사말' }))];
+  const bl = await rpc('list_board', { pw: AP });
+  const bf = await Promise.all(bl.map(p => rpc('get_board', { pw: AP, pid: p.id, me: 'admin-view' })));
+  $('#board').innerHTML = bf.length ? bf.map(p => `<div class="it"><div><b>${esc(p.title)}</b> <span class="meta">${esc(p.name)} · ${fmt(p.created_at)} · ♥ ${+p.likes}</span>
+    ${p.comments.map(c => `<div class="it"><span>${esc(c.name)}: ${esc(c.body)}</span><button class="del" onclick="del('board_comment',${+c.id})">댓글 삭제</button></div>`).join('')}</div>
+    <button class="del" onclick="del('board',${+p.id})">글 삭제</button></div>`).join('') : '<p class="meta">아직 글이 없어요.</p>';
   $('#notes').innerHTML = all.length ? all.map(n => `<div class="it"><span><span class="meta">[${n.k}]</span> ${esc(n.name)}: ${esc(n.body)}</span><button class="del" onclick="del('note',${+n.id})">삭제</button></div>`).join('') : '<p class="meta">아직 없어요.</p>';
 }
 }

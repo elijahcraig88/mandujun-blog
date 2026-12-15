@@ -177,7 +177,7 @@ footer{text-align:center;color:var(--mute);font-size:12px;padding:0 0 30px}
 <button>문 열기</button><div class="err" id="ge"></div></form></div>
 
 <div id="app" hidden>
-<div class="bar"><div><a href="#"><b>만두준의 히키마을</b></a><a class="t" href="#" data-v="home">홈</a><a class="t" href="#guestbook" data-v="guestbook">방명록</a><a class="t" href="#hello" data-v="hello">인사말</a><a class="w" href="admin.html">✎ 글쓰기</a></div></div>
+<div class="bar"><div><a href="#"><b>만두준의 히키마을</b></a><a class="t" href="#" data-v="home">홈</a><a class="t" href="#board" data-v="board">히키게시판</a><a class="t" href="#guestbook" data-v="guestbook">방명록</a><a class="t" href="#hello" data-v="hello">인사말</a><a class="w" href="admin.html">✎ 글쓰기</a></div></div>
 <div class="cover"><div class="scene" id="scene"><img src="cover.webp?v=1" alt="만두준과 히키 친구들이 해 질 녘 만두가게 앞에 모여 있는 그림"></div>
  <div class="sign"><div><h1>만두준의 히키마을</h1><p>3040 히키들의 동고동락</p></div></div></div>
 <div class="wrap">
@@ -266,17 +266,19 @@ if (PW) enter(PW, true).catch(() => {});
 
 const CATS = ['히키들은 푸르다', '자유생각 게시판', '위스키 리뷰', '만두생각'];
 const catKey = c => 'cat-' + (CATS.indexOf(c) + 1);
-let POSTS = [];
+let POSTS = [], BOARDN = 0;
 function drawCats() {
   const n = c => POSTS.filter(p => p.category === c).length;
   $('#cats').innerHTML = `<a href="#" data-v="home">전체글 <span>${POSTS.length}</span></a>`
     + CATS.map(c => `<a class="sub" href="#${catKey(c)}" data-v="${catKey(c)}">${esc(c)} <span>${n(c)}</span></a>`).join('')
+    + `<a href="#board" data-v="board">히키게시판 <span>${BOARDN}</span></a>`
     + '<a href="#guestbook" data-v="guestbook">방명록 <span>✎</span></a><a href="#hello" data-v="hello">인사말 <span>✎</span></a>';
   mark();
 }
 async function side() {
   try {
     POSTS = await rpc('list_posts', { pw: PW });
+    try { BOARDN = (await rpc('list_board', { pw: PW })).length; } catch (e) {}
     drawCats();
     $('#sP').textContent = POSTS.length;
     $('#sC').textContent = POSTS.reduce((a, p) => a + +p.comments, 0);
@@ -340,16 +342,89 @@ async function wall(k) {
   bindForm((n, t) => rpc('add_note', { pw: PW, k, nm: n, txt: t }), () => wall(k));
 }
 
+// ===== 히키게시판: 방문자 누구나 글·사진·댓글·공감 =====
+const bimg = {};
+function boardImg(id) { if (!bimg[id]) bimg[id] = rpc('get_board_image', { pw: PW, iid: id }); return bimg[id]; }
+function shrink(file) {
+  return new Promise((ok, no) => {
+    const u = URL.createObjectURL(file), im = new Image();
+    im.onload = () => {
+      const s = Math.min(1, 1400 / im.width, 6000 / im.height), c = document.createElement('canvas');
+      c.width = Math.round(im.width * s); c.height = Math.round(im.height * s);
+      const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(u); ok(c.toDataURL('image/jpeg', 0.82));
+    };
+    im.onerror = () => no(new Error(file.name + ' 을(를) 읽을 수 없어요'));
+    im.src = u;
+  });
+}
+async function board() {
+  v.innerHTML = '<p class="empty">불러오는 중…</p>';
+  const ps = await rpc('list_board', { pw: PW });
+  v.innerHTML = `<div class="head"><h2>히키게시판</h2><a href="#board-new"><button>✎ 글쓰기</button></a></div>
+   <p class="meta" style="padding:12px 24px 0;margin:0">누구나 자유롭게 글과 사진을 올리는 히키들의 놀이터예요.</p>` + (ps.length ? ps.map(p => `
+   <a class="item" href="#board-${+p.id}"><div class="tx"><h3>${esc(p.title)}</h3><p>${esc(p.excerpt)}</p>
+   <div class="meta">${esc(p.name)}<i>|</i>${day(p.created_at)}<i>|</i>공감 ${+p.likes}<i>|</i>댓글 ${+p.comments}</div></div>${p.thumb ? `<div class="th" data-b="${esc(p.thumb)}"></div>` : ''}</a>`).join('')
+   : '<p class="empty">아직 글이 없어요. 첫 글을 써 보세요!</p>');
+  v.querySelectorAll('[data-b]').forEach(async d => { const s = await boardImg(d.dataset.b); if (s && s.startsWith('data:image/')) d.style.backgroundImage = `url("${s}")`; });
+}
+async function boardPost(id, keep) {
+  if (!keep) v.innerHTML = '<p class="empty">불러오는 중…</p>';
+  const p = await rpc('get_board', { pw: PW, pid: id, me: ME });
+  if (!p) { v.innerHTML = '<p class="empty">글을 찾을 수 없어요.</p>'; return; }
+  const y = scrollY;
+  v.innerHTML = `<article><a class="crumb" href="#board">히키게시판</a><h2>${esc(p.title)}</h2>
+   <div class="by">${av(p.name)}<div><b>${esc(p.name)}</b><div class="meta">${fmt(p.created_at)}</div></div></div>
+   ${p.images.map(i => `<div class="wm"><img data-bi="${esc(i)}" alt=""></div>`).join('')}<div class="body">${esc(p.body)}</div>
+   <div class="react"><button class="heart ${p.liked ? 'on' : ''}" id="pl">${p.liked ? '♥' : '♡'} 공감 <s>${+p.likes}</s></button><button class="heart" onclick="location.hash='board'">목록</button></div></article>
+   <div class="cmts"><h3>댓글 <em>${p.comments.length}</em></h3>
+   ${p.comments.map(c => `<div class="cm">${av(c.name)}<div class="tx"><b>${esc(c.name)}</b><p>${esc(c.body)}</p><span class="meta">${fmt(c.created_at)}</span></div></div>`).join('')}
+   ${writeForm('등록', '댓글을 남겨 주세요')}</div>`;
+  if (keep) scrollTo(0, y);
+  v.querySelectorAll('[data-bi]').forEach(async el => { const s = await boardImg(el.dataset.bi); if (s && s.startsWith('data:image/')) el.src = s; });
+  $('#pl').onclick = async () => { await rpc('toggle_board_like', { pw: PW, tid: id, me: ME }); boardPost(id, true); };
+  bindForm((n, t) => rpc('add_board_comment', { pw: PW, pid: id, nm: n, txt: t }), () => boardPost(id, true));
+}
+function boardWrite() {
+  let shots = [];
+  v.innerHTML = `<div class="head"><h2>히키게시판 글쓰기</h2><a href="#board" class="meta">취소</a></div>
+   <form class="write" id="bw" style="border:0;margin:0;padding:20px 24px">
+    <input id="bn" maxlength="30" placeholder="닉네임" required value="${esc(NAME)}">
+    <input id="bt" maxlength="100" placeholder="제목" required style="max-width:none">
+    <textarea id="bb" maxlength="5000" placeholder="내용을 입력하세요" style="min-height:180px"></textarea>
+    <label class="meta">사진 (10장까지, 선택한 파일 이름 순서대로 올라가요)<input id="bf" type="file" accept="image/*" multiple style="border:0;padding:6px 0"></label>
+    <div id="bp" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+    <div class="row"><span class="err" id="be"></span><button id="bs">올리기</button></div></form>`;
+  $('#bf').onchange = async () => {
+    const files = [...$('#bf').files].sort((a, b) => a.name.localeCompare(b.name, 'ko', { numeric: true })).slice(0, 10);
+    $('#be').textContent = '사진 준비 중…';
+    try { shots = await Promise.all(files.map(shrink)); $('#be').textContent = ''; } catch (x) { shots = []; $('#be').textContent = x.message; }
+    $('#bp').innerHTML = shots.map((s, i) => `<img src="${s}" alt="" style="height:70px;border-radius:4px">`).join('');
+  };
+  $('#bw').onsubmit = async e => {
+    e.preventDefault();
+    const n = $('#bn').value.trim(), t = $('#bt').value.trim(); if (!n || !t) return;
+    NAME = n; try { localStorage.setItem('name', n); } catch (x) {} setWatermark();
+    $('#bs').disabled = true;
+    try {
+      const id = await rpc('add_board', { pw: PW, nm: n, t, b: $('#bb').value });
+      for (let i = 0; i < shots.length; i++) { $('#be').textContent = `사진 올리는 중 ${i + 1}/${shots.length}`; await rpc('add_board_image', { pw: PW, pid: id, o: i, d: shots[i] }); }
+      side(); location.hash = 'board-' + id;
+    } catch (x) { $('#be').textContent = x.message; $('#bs').disabled = false; }
+  };
+}
+
 function mark() {
   const h = location.hash.slice(1), m = /^post-/.test(h);
-  const cur = m ? 'home' : (h === 'guestbook' || h === 'hello' || /^cat-[1-4]$/.test(h)) ? h : 'home';
+  const cur = m ? 'home' : /^board/.test(h) ? 'board' : (h === 'guestbook' || h === 'hello' || /^cat-[1-4]$/.test(h)) ? h : 'home';
   document.querySelectorAll('[data-v]').forEach(a => a.classList.toggle('on', a.dataset.v === cur));
 }
 function route() {
   if (!PW) return;
   const h = location.hash.slice(1), m = h.match(/^post-(\d+)$/), c = h.match(/^cat-([1-4])$/);
   mark();
-  const job = m ? post(+m[1]) : c ? home(CATS[c[1] - 1]) : (h === 'guestbook' || h === 'hello') ? wall(h) : home();
+  const b = h.match(/^board-(\d+)$/);
+  const job = h === 'board' ? board() : h === 'board-new' ? Promise.resolve(boardWrite()) : b ? boardPost(+b[1]) : m ? post(+m[1]) : c ? home(CATS[c[1] - 1]) : (h === 'guestbook' || h === 'hello') ? wall(h) : home();
   job.catch(e => { v.innerHTML = `<p class="empty">${esc(e.message)}</p>`; });
   scrollTo(0, 0);
 }
