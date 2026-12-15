@@ -97,6 +97,8 @@ article h2{font:700 30px/1.35 'Noto Sans KR',sans-serif;margin:8px 0 14px}
 .by .pimg{width:38px;height:38px;border-radius:50%;margin:0}
 .by b{font-size:14px}
 article img{display:block;max-width:100%;height:auto;margin:22px auto;border-radius:2px}
+/* 사진 보호: 길게 누르기 저장 메뉴, 끌어 놓기, 선택을 막음 */
+article img,.scene img,.pimg,.item .th{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none;pointer-events:none}
 article .body{white-space:pre-wrap;margin:26px 0;font-size:16px;line-height:1.9}
 .react{display:flex;justify-content:center;gap:10px;margin:36px 0 10px}
 .heart{background:#fff;color:var(--sub);border:1px solid var(--line);border-radius:22px;padding:8px 20px}
@@ -200,6 +202,13 @@ const v = $('#view');
 const COLORS = ['#e8743b', '#3f7f6e', '#5b6abf', '#c05c8a', '#b08a2e', '#4d8fc0'];
 const av = n => { let h = 0; for (const c of String(n)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return `<span class="av" style="background:${COLORS[h % COLORS.length]}">${esc(String(n).slice(0, 1))}</span>`; };
 const day = d => { const x = new Date(d); return `${x.getFullYear()}. ${x.getMonth() + 1}. ${x.getDate()}.`; };
+
+// 사진 보호: 사진 위 오른쪽 클릭 메뉴와 끌기를 막음
+{
+  const onPic = e => e.target.closest && e.target.closest('article, .cover, .item, .prof, .by');
+  document.addEventListener('contextmenu', e => { if (onPic(e)) e.preventDefault(); });
+  document.addEventListener('dragstart', e => { if (e.target.tagName === 'IMG') e.preventDefault(); });
+}
 
 // 커버 그림 위 움직임 (위치는 원본 2000×667 그림 기준 좌표)
 {
