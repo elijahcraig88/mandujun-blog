@@ -28,7 +28,25 @@ textarea{min-height:84px;resize:vertical}
 
 /* 커버 */
 .cover{position:relative;aspect-ratio:3/1;min-height:260px;max-height:560px;width:100%;overflow:hidden;background:#f3c7a0}
-.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 100%;display:block}
+/* 그림과 효과를 같은 3:1 판 위에 올려서, 화면이 좁아져도 효과 위치가 그림과 맞게 */
+.scene{position:absolute;left:50%;bottom:0;height:100%;min-width:100%;aspect-ratio:3/1;translate:-50% 0;overflow:hidden}
+.scene img{position:absolute;inset:0;width:100%;height:100%;display:block;animation:breathe 18s ease-in-out infinite alternate;transform-origin:50% 70%}
+@keyframes breathe{to{scale:1.045}}
+.fx{position:absolute;pointer-events:none}
+/* 등불·체리 등롱·석양 빛 */
+.glow{width:var(--s);height:var(--s);margin:calc(var(--s)/-2);border-radius:50%;background:radial-gradient(#fff3b0cc,#ffcf6a55 40%,#ffcf6a00 70%);mix-blend-mode:screen;animation:flick 2.4s ease-in-out infinite}
+.glow.slow{animation-duration:5s}
+@keyframes flick{0%,100%{opacity:.75;scale:1}40%{opacity:1;scale:1.08}60%{opacity:.6}}
+/* 반짝이는 줄 전구 */
+.spark{width:.7%;aspect-ratio:1;margin:-.35%;border-radius:50%;background:#fff6c2;box-shadow:0 0 10px 4px #ffe27aaa;animation:twk 1.8s ease-in-out infinite}
+@keyframes twk{50%{opacity:.2}}
+/* 찜기·쟁반·찻잔 김 */
+.steam{width:var(--s);height:var(--s);margin:calc(var(--s)/-2);border-radius:50%;background:radial-gradient(#ffffffd9,#fff0 70%);filter:blur(2px);opacity:0;animation:steam 3.4s ease-out infinite}
+@keyframes steam{0%{opacity:0;translate:0 0;scale:.5}25%{opacity:.9}100%{opacity:0;translate:var(--dx,6px) -260%;scale:1.6}}
+/* 벚꽃잎 */
+.petal{top:-4%;width:1.1%;aspect-ratio:1/.7;border-radius:100% 0 100% 0;background:#ffc1d4;box-shadow:inset -2px -2px 0 #f59ab8;opacity:.95;animation:fall var(--t) linear infinite;animation-delay:var(--d)}
+@keyframes fall{0%{translate:0 0;rotate:0deg}100%{translate:var(--x) 5000%;rotate:540deg}}
+@media(prefers-reduced-motion:reduce){.scene img,.fx{animation:none!important}.steam,.petal{display:none}}
 .sign{position:absolute;left:50%;top:clamp(10px,2vw,22px);translate:-50% 0;text-align:center;z-index:1;animation:swing 4s ease-in-out infinite;transform-origin:50% -30px}
 .sign::before,.sign::after{content:'';position:absolute;top:-40px;width:3px;height:40px;background:#5a3426;opacity:.7}
 .sign::before{left:24%}.sign::after{right:24%}
@@ -148,7 +166,7 @@ footer{text-align:center;color:var(--mute);font-size:12px;padding:0 0 30px}
 
 <div id="app" hidden>
 <div class="bar"><div><a href="#"><b>만두준의 히키마을</b></a><a class="t" href="#" data-v="home">홈</a><a class="t" href="#guestbook" data-v="guestbook">방명록</a><a class="t" href="#hello" data-v="hello">인사말</a><a class="w" href="admin.html">✎ 글쓰기</a></div></div>
-<div class="cover"><img src="cover.webp?v=1" alt="만두준과 히키 친구들이 해 질 녘 만두가게 앞에 모여 있는 그림">
+<div class="cover"><div class="scene" id="scene"><img src="cover.webp?v=1" alt="만두준과 히키 친구들이 해 질 녘 만두가게 앞에 모여 있는 그림"></div>
  <div class="sign"><div><h1>만두준의 히키마을</h1><p>3040 히키들의 동고동락</p></div></div></div>
 <div class="wrap">
 <aside>
@@ -179,6 +197,22 @@ const v = $('#view');
 const COLORS = ['#e8743b', '#3f7f6e', '#5b6abf', '#c05c8a', '#b08a2e', '#4d8fc0'];
 const av = n => { let h = 0; for (const c of String(n)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return `<span class="av" style="background:${COLORS[h % COLORS.length]}">${esc(String(n).slice(0, 1))}</span>`; };
 const day = d => { const x = new Date(d); return `${x.getFullYear()}. ${x.getMonth() + 1}. ${x.getDate()}.`; };
+
+// 커버 그림 위 움직임 (위치는 원본 2000×667 그림 기준 좌표)
+{
+  const P = (x, y) => `left:${x / 20}%;top:${y / 6.67}%`;
+  const fx = [];
+  [[280, 125, 9, ''], [1470, 140, 7, ''], [1865, 115, 7, ''], [830, 270, 16, 'slow']].forEach(([x, y, s, c]) => fx.push(`<i class="fx glow ${c}" style="${P(x, y)};--s:${s}%"></i>`));
+  [[300, 242], [335, 244], [370, 243], [405, 241], [1255, 250], [1300, 252]].forEach(([x, y], i) => fx.push(`<i class="fx spark" style="${P(x, y)};animation-delay:${i * .3}s"></i>`));
+  [[1650, 300], [1720, 290], [1800, 295], [1860, 290], [590, 420], [630, 415], [1340, 560]].forEach(([x, y], i) => {
+    for (let k = 0; k < 2; k++) fx.push(`<i class="fx steam" style="${P(x, y)};--s:${y > 500 ? 2.2 : 3.2}%;--dx:${(i % 2 ? 1 : -1) * 8}px;animation-delay:${(i * .5 + k * 1.7).toFixed(1)}s"></i>`);
+  });
+  for (let i = 0; i < 16; i++) {
+    const x = i < 6 ? Math.random() * 25 : Math.random() * 100;
+    fx.push(`<i class="fx petal" style="left:${x.toFixed(1)}%;--t:${(9 + Math.random() * 8).toFixed(1)}s;--d:-${(Math.random() * 15).toFixed(1)}s;--x:${(40 + Math.random() * 160).toFixed(0)}px"></i>`);
+  }
+  $('#scene').insertAdjacentHTML('beforeend', fx.join(''));
+}
 
 async function enter(p, quiet) {
   if (!(await rpc('check_pw', { pw: p }))) return false;
