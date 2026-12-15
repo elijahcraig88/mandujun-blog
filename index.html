@@ -25,6 +25,9 @@ textarea{min-height:84px;resize:vertical}
 .bar b{font:700 19px 'Gowun Batang',serif;color:var(--main)}
 .bar a.t{color:var(--sub);font-size:14px}.bar a.t.on{color:var(--ink);font-weight:700}
 .bar .w{margin-left:auto;font-size:13px;color:var(--mute);border:1px solid var(--line);border-radius:20px;padding:4px 12px}
+.bar a{white-space:nowrap;flex:none}
+@media(max-width:600px){.bar div{gap:12px;padding:0 12px}.bar b{font-size:16px}.bar a.t{font-size:13px}.bar .w{padding:3px 9px;font-size:12px}}
+@media(max-width:400px){.bar a:first-child{display:none}}
 
 /* 커버 */
 .cover{position:relative;aspect-ratio:3/1;min-height:260px;max-height:560px;width:100%;overflow:hidden;background:#f3c7a0}
