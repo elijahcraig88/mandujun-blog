@@ -193,7 +193,7 @@ footer{text-align:center;color:var(--mute);font-size:12px;padding:0 0 30px}
 <footer>© 만두준의 히키마을</footer>
 </div>
 
-<script src="app.js?v=4"></script>
+<script src="app.js?v=5"></script>
 <script>
 {
 let PW = '';
@@ -204,7 +204,7 @@ try { ME = localStorage.getItem('me') || ''; } catch (e) {}
 if (!ME) { ME = newId(); try { localStorage.setItem('me', ME); } catch (e) {} }
 let NAME = ''; try { NAME = localStorage.getItem('name') || ''; } catch (e) {}
 const imgCache = {};
-function img(id) { if (!imgCache[id]) imgCache[id] = rpc('get_image', { pw: PW, iid: id }); return imgCache[id]; }
+function img(id) { if (!imgCache[id]) imgCache[id] = mediaUrl('post', PW, id).then(u => u || rpc('get_image', { pw: PW, iid: id })); return imgCache[id]; }
 const v = $('#view');
 const COLORS = ['#e8743b', '#3f7f6e', '#5b6abf', '#c05c8a', '#b08a2e', '#4d8fc0'];
 const av = n => { let h = 0; for (const c of String(n)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return `<span class="av" style="background:${COLORS[h % COLORS.length]}">${esc(String(n).slice(0, 1))}</span>`; };
@@ -307,7 +307,7 @@ async function home(cat) {
    <a class="item" href="#post-${+p.id}"><div class="tx"><h3>${esc(p.title)}</h3><p>${esc(p.excerpt)}</p>
    <div class="meta">${cat ? '' : esc(p.category) + '<i>|</i>'}${day(p.created_at)}<i>|</i>공감 ${+p.likes}<i>|</i>댓글 ${+p.comments}</div></div>${p.thumb ? `<div class="th" data-img="${esc(p.thumb)}"></div>` : ''}</a>`).join('')
    : '<p class="empty">아직 올라온 글이 없어요.</p>');
-  v.querySelectorAll('[data-img]').forEach(async d => { const s = await img(d.dataset.img); if (s && s.startsWith('data:image/')) d.style.backgroundImage = `url("${s}")`; });
+  v.querySelectorAll('[data-img]').forEach(async d => { const s = await img(d.dataset.img); if (goodSrc(s)) d.style.backgroundImage = `url("${s}")`; });
 }
 
 async function post(id, keep) {
@@ -324,7 +324,7 @@ async function post(id, keep) {
      <button class="sm ${c.liked ? 'on' : ''}" data-c="${+c.id}">${c.liked ? '♥' : '♡'} ${+c.likes}</button></div></div>`).join('')}
    ${writeForm('등록', '댓글을 남겨 주세요')}</div>`;
   if (keep) scrollTo(0, y);
-  v.querySelectorAll('[data-i]').forEach(async el => { const s = await img(el.dataset.i); if (s && s.startsWith('data:image/')) el.src = s; });
+  v.querySelectorAll('[data-i]').forEach(async el => { const s = await img(el.dataset.i); if (goodSrc(s)) el.src = s; });
   $('#pl').onclick = async () => { await rpc('toggle_like', { pw: PW, what: 'post', tid: id, me: ME }); post(id, true); side(); };
   v.querySelectorAll('[data-c]').forEach(b => b.onclick = async () => { await rpc('toggle_like', { pw: PW, what: 'comment', tid: +b.dataset.c, me: ME }); post(id, true); });
   bindForm((n, t) => rpc('add_comment', { pw: PW, pid: id, nm: n, txt: t }), () => post(id, true));
@@ -344,7 +344,7 @@ async function wall(k) {
 
 // ===== 히키게시판: 방문자 누구나 글·사진·댓글·공감 =====
 const bimg = {};
-function boardImg(id) { if (!bimg[id]) bimg[id] = rpc('get_board_image', { pw: PW, iid: id }); return bimg[id]; }
+function boardImg(id) { if (!bimg[id]) bimg[id] = mediaUrl('board', PW, id).then(u => u || rpc('get_board_image', { pw: PW, iid: id })); return bimg[id]; }
 function shrink(file) {
   return new Promise((ok, no) => {
     const u = URL.createObjectURL(file), im = new Image();
@@ -366,7 +366,7 @@ async function board() {
    <a class="item" href="#board-${+p.id}"><div class="tx"><h3>${esc(p.title)}</h3><p>${esc(p.excerpt)}</p>
    <div class="meta">${esc(p.name)}<i>|</i>${day(p.created_at)}<i>|</i>공감 ${+p.likes}<i>|</i>댓글 ${+p.comments}</div></div>${p.thumb ? `<div class="th" data-b="${esc(p.thumb)}"></div>` : ''}</a>`).join('')
    : '<p class="empty">아직 글이 없어요. 첫 글을 써 보세요!</p>');
-  v.querySelectorAll('[data-b]').forEach(async d => { const s = await boardImg(d.dataset.b); if (s && s.startsWith('data:image/')) d.style.backgroundImage = `url("${s}")`; });
+  v.querySelectorAll('[data-b]').forEach(async d => { const s = await boardImg(d.dataset.b); if (goodSrc(s)) d.style.backgroundImage = `url("${s}")`; });
 }
 async function boardPost(id, keep) {
   if (!keep) v.innerHTML = '<p class="empty">불러오는 중…</p>';
@@ -381,7 +381,7 @@ async function boardPost(id, keep) {
    ${p.comments.map(c => `<div class="cm">${av(c.name)}<div class="tx"><b>${esc(c.name)}</b><p>${esc(c.body)}</p><span class="meta">${fmt(c.created_at)}</span></div></div>`).join('')}
    ${writeForm('등록', '댓글을 남겨 주세요')}</div>`;
   if (keep) scrollTo(0, y);
-  v.querySelectorAll('[data-bi]').forEach(async el => { const s = await boardImg(el.dataset.bi); if (s && s.startsWith('data:image/')) el.src = s; });
+  v.querySelectorAll('[data-bi]').forEach(async el => { const s = await boardImg(el.dataset.bi); if (goodSrc(s)) el.src = s; });
   $('#pl').onclick = async () => { await rpc('toggle_board_like', { pw: PW, tid: id, me: ME }); boardPost(id, true); };
   bindForm((n, t) => rpc('add_board_comment', { pw: PW, pid: id, nm: n, txt: t }), () => boardPost(id, true));
 }
@@ -408,7 +408,7 @@ function boardWrite() {
     $('#bs').disabled = true;
     try {
       const id = await rpc('add_board', { pw: PW, nm: n, t, b: $('#bb').value });
-      for (let i = 0; i < shots.length; i++) { $('#be').textContent = `사진 올리는 중 ${i + 1}/${shots.length}`; await rpc('add_board_image', { pw: PW, pid: id, o: i, d: shots[i] }); }
+      for (let i = 0; i < shots.length; i++) { $('#be').textContent = `사진 올리는 중 ${i + 1}/${shots.length}`; await media({ action: 'upload', kind: 'board', pw: PW, pid: id, ord: i, data: shots[i] }); }
       side(); location.hash = 'board-' + id;
     } catch (x) { $('#be').textContent = x.message; $('#bs').disabled = false; }
   };

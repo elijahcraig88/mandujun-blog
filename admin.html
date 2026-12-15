@@ -50,7 +50,7 @@ h1{margin:0}h2{margin:0;font-size:20px}
 <section><h2>방명록 · 인사말 관리</h2><div id="notes"></div></section>
 </div>
 </main>
-<script src="app.js?v=4"></script>
+<script src="app.js?v=5"></script>
 <script>
 {
 let AP = ''; try { AP = sessionStorage.getItem('ap') || ''; } catch (e) {}
@@ -105,7 +105,7 @@ $('#pf').onsubmit = async e => {
   e.preventDefault(); const b = $('#pbtn'); b.disabled = true;
   try {
     const id = await rpc('admin_add_post', { apw: AP, t: $('#pt').value.trim(), b: $('#pb').value, cat: $('#pc').value });
-    for (let i = 0; i < shots.length; i++) { $('#pm').textContent = `사진 올리는 중 ${i + 1}/${shots.length}`; await rpc('admin_add_image', { apw: AP, pid: id, o: i, d: shots[i] }); }
+    for (let i = 0; i < shots.length; i++) { $('#pm').textContent = `사진 올리는 중 ${i + 1}/${shots.length}`; await media({ action: 'upload', kind: 'post', pw: AP, pid: id, ord: i, data: shots[i] }); }
     $('#pm').textContent = '올렸어요!'; $('#pf').reset(); shots = []; drawShots(); load();
   } catch (x) { $('#pm').textContent = x.message; }
   b.disabled = false;
