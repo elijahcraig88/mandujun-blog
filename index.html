@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f4f4f2;--card:#fff;--ink:#222;--sub:#555;--mute:#999;--line:#e6e6e3;--main:#e8743b;--soft:#fdf1ea}
+:root{--bg:#fbf1e2;--card:#fffdf9;--ink:#3a2a20;--sub:#6b5646;--mute:#a08a76;--line:#ecdcc6;--main:#d9622b;--soft:#fdebd9;--wood:#8a4b34;--red:#d9472b}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.7 'Noto Sans KR',sans-serif;overflow-x:clip}
 a{color:inherit;text-decoration:none}
@@ -20,21 +20,23 @@ textarea{min-height:84px;resize:vertical}
 .pw{-webkit-text-security:disc}.pw.show{-webkit-text-security:none}
 
 /* 상단 바 */
-.bar{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.bar{background:#fffaf2;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
 .bar div{max-width:1080px;margin:auto;padding:0 16px;height:52px;display:flex;align-items:center;gap:18px}
 .bar b{font:700 19px 'Gowun Batang',serif;color:var(--main)}
 .bar a.t{color:var(--sub);font-size:14px}.bar a.t.on{color:var(--ink);font-weight:700}
 .bar .w{margin-left:auto;font-size:13px;color:var(--mute);border:1px solid var(--line);border-radius:20px;padding:4px 12px}
 
 /* 커버 */
-.cover{height:210px;background:
- radial-gradient(circle at 18% 70%,#ffd9b8 0 60px,transparent 61px),
- radial-gradient(circle at 82% 30%,#ffe6cf 0 90px,transparent 91px),
- radial-gradient(circle at 60% 110%,#f7b98f 0 120px,transparent 121px),
- linear-gradient(120deg,#f59a5e,#e8743b 55%,#d65f2a);position:relative}
-.cover div{max-width:1080px;margin:auto;padding:0 16px;height:100%;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:26px;color:#fff}
-.cover h1{font:700 40px/1.1 'Gowun Batang',serif;margin:0;text-shadow:0 2px 10px #0003}
-.cover p{margin:6px 0 0;opacity:.95}
+.cover{position:relative;height:clamp(300px,36vw,440px);overflow:hidden;background:#f6a86b}
+.cover object{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.sign{position:absolute;left:50%;top:clamp(10px,2vw,22px);translate:-50% 0;text-align:center;z-index:1;animation:swing 4s ease-in-out infinite;transform-origin:50% -30px}
+.sign::before,.sign::after{content:'';position:absolute;top:-40px;width:3px;height:40px;background:#5a3426}
+.sign::before{left:24%}.sign::after{right:24%}
+.sign div{background:linear-gradient(#a65e3f,#8a4b34);border:4px solid #5a3426;border-radius:10px;padding:8px 22px 10px;box-shadow:0 6px 0 #5a342655,inset 0 2px 0 #ffffff33}
+.sign h1{margin:0;font:700 clamp(22px,3.6vw,40px)/1.15 'Gowun Batang',serif;color:#fff3df;text-shadow:0 2px 0 #5a3426;white-space:nowrap}
+.sign p{margin:2px 0 0;color:#ffd9a8;font-size:clamp(12px,1.4vw,15px);font-weight:700}
+@keyframes swing{50%{rotate:1.2deg}}
+@media(prefers-reduced-motion:reduce){.sign{animation:none}}
 
 /* 레이아웃 */
 .wrap{max-width:1080px;margin:-18px auto 0;padding:0 16px 60px;display:grid;grid-template-columns:250px minmax(0,1fr);gap:20px;position:relative}
@@ -101,26 +103,57 @@ form.write input{max-width:220px}
 footer{text-align:center;color:var(--mute);font-size:12px;padding:0 0 30px}
 
 /* 입장 */
-#gate{min-height:100vh;display:grid;place-items:center;padding:16px;background:linear-gradient(120deg,#f59a5e,#e8743b 55%,#d65f2a)}
-#gate form{background:#fff;border-radius:10px;padding:34px 30px;width:min(100%,380px);display:grid;gap:12px;text-align:center;box-shadow:0 10px 40px #0002}
-#gate .pimg{width:96px;height:96px;border-radius:50%}
-#gate h1{font:700 28px 'Gowun Batang',serif;margin:0}
+#gate{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;overflow:hidden;background:#3a2219}
+/* 가게 미닫이 문 두 짝 */
+.door{position:absolute;top:0;bottom:0;width:50%;background:
+ linear-gradient(90deg,transparent 0 10%,#0000 10%),
+ repeating-linear-gradient(90deg,#9a5a3a 0 4px,#8a4b34 4px 46px),#8a4b34;transition:translate 1.3s cubic-bezier(.7,0,.3,1)}
+.door::before{content:'';position:absolute;inset:14% 14% 30%;background:
+ linear-gradient(#5a3426 0 0) 50% 0/4px 100% no-repeat,linear-gradient(#5a3426 0 0) 0 33%/100% 4px no-repeat,linear-gradient(#5a3426 0 0) 0 66%/100% 4px no-repeat,#ffe9bf;border:8px solid #5a3426;box-shadow:inset 0 0 40px #f6a86b88}
+.door.l{left:0;border-right:3px solid #3a2219}.door.r{right:0;border-left:3px solid #3a2219}
+.door.l::after,.door.r::after{content:'';position:absolute;top:50%;width:10px;height:56px;border-radius:6px;background:#3a2219}
+.door.l::after{right:18px}.door.r::after{left:18px}
+.noren{position:absolute;top:0;left:50%;translate:-50% 0;display:flex;gap:6px;z-index:2;transition:translate .6s ease,opacity .6s}
+.noren span{background:var(--red);color:#fff3e0;font:700 clamp(22px,4vw,34px) 'Gowun Batang',serif;padding:10px clamp(10px,2vw,18px) 22px;border-radius:0 0 8px 8px;box-shadow:0 4px 0 #0003}
+#gate form{position:relative;z-index:3;background:#fffaf2;border:4px solid #5a3426;border-radius:16px;padding:30px 28px 24px;width:min(100%,380px);display:grid;gap:12px;text-align:center;box-shadow:0 14px 40px #0006;transition:opacity .4s,scale .4s}
+#gate .pimg{width:100px;height:100px;border-radius:50%;border:4px solid var(--soft)}
+#gate h1{font:700 28px 'Gowun Batang',serif;margin:0;color:var(--wood)}
 #gate .row{flex-wrap:nowrap}#gs{flex:none;background:#fff;color:var(--sub);border:1px solid var(--line)}
+#gate form>button{background:var(--red);font-weight:700;font-size:17px}
+.puff{position:absolute;left:50%;top:50%;width:120px;height:120px;margin:-60px;border-radius:50%;background:#fff;opacity:0;z-index:4;pointer-events:none}
+#gate.open form{opacity:0;scale:.9;pointer-events:none}
+#gate.open .noren{translate:-50% -120%;opacity:0}
+#gate.open .door.l{translate:-101% 0}#gate.open .door.r{translate:101% 0}
+#gate.open{background:transparent;transition:background 0s 1.3s}
+#gate.open .puff{animation:puff 1.1s ease-out}
+@keyframes puff{0%{opacity:.9;scale:.3}100%{opacity:0;scale:9}}
+.welcome{position:fixed;left:50%;top:40%;translate:-50% -50%;z-index:60;background:#fffaf2;border:4px solid #5a3426;border-radius:14px;padding:14px 26px;font:700 22px 'Gowun Batang',serif;color:var(--wood);box-shadow:0 10px 30px #0004;animation:hi 2.4s ease forwards;pointer-events:none;white-space:nowrap}
+@keyframes hi{0%{opacity:0;scale:.6}15%{opacity:1;scale:1.05}25%{scale:1}80%{opacity:1}100%{opacity:0;translate:-50% -80%}}
+@media(prefers-reduced-motion:reduce){.door,.noren,#gate form{transition:none}#gate.open .puff,.welcome{animation:none;display:none}}
+
+/* 방문자 카운터 */
+.visit{display:flex;justify-content:center;gap:0;margin:12px auto 0;border:2px solid var(--wood);border-radius:8px;overflow:hidden;width:fit-content;font-size:12px;font-weight:700}
+.visit span{padding:4px 10px;background:#fffaf2;color:var(--wood)}
+.visit span+span{border-left:2px solid var(--wood)}
+.visit b{color:var(--red);font-size:14px;margin-left:4px;font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute"><symbol id="mandu" viewBox="0 0 100 100"><path d="M14 64c0-20 16-36 36-36s36 16 36 36c0 7-6 10-14 10H28c-8 0-14-3-14-10z" fill="#fff" stroke="#e3c9a8" stroke-width="3"/><path d="M30 34c4 8 4 16 2 24M42 29c3 9 3 18 1 27M58 29c-3 9-3 18-1 27M70 34c-4 8-4 16-2 24" stroke="#ecd6b8" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="40" cy="60" r="3" fill="#3a2a1a"/><circle cx="60" cy="60" r="3" fill="#3a2a1a"/><path d="M45 66q5 4 10 0" stroke="#3a2a1a" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="33" cy="66" r="4" fill="#f7b3a0"/><circle cx="67" cy="66" r="4" fill="#f7b3a0"/></symbol></svg>
 
-<div id="gate"><form id="gf"><img class="pimg" src="profile.jpg" alt=""><h1>만두준의 히키마을</h1><p class="meta">비밀번호를 입력하면 들어갈 수 있어요.</p>
+<div id="gate"><div class="door l"></div><div class="door r"></div>
+<div class="noren"><span>만</span><span>두</span><span>가</span><span>게</span></div><div class="puff"></div><form id="gf"><img class="pimg" src="profile.jpg" alt=""><h1>만두준의 히키마을</h1><p class="meta">암호를 대면 가게 문이 열려요.</p>
 <div class="row"><input id="gp" type="text" class="pw" placeholder="비밀번호" autocomplete="off" autocapitalize="off" spellcheck="false" required><button type="button" id="gs">보기</button></div>
-<button>입장하기</button><div class="err" id="ge"></div></form></div>
+<button>문 열기</button><div class="err" id="ge"></div></form></div>
 
 <div id="app" hidden>
 <div class="bar"><div><a href="#"><b>만두준의 히키마을</b></a><a class="t" href="#" data-v="home">홈</a><a class="t" href="#guestbook" data-v="guestbook">방명록</a><a class="t" href="#hello" data-v="hello">인사말</a><a class="w" href="admin.html">✎ 글쓰기</a></div></div>
-<div class="cover"><div><h1>만두준의 히키마을</h1><p>3040 히키들의 동고동락</p></div></div>
+<div class="cover"><object data="village.svg?v=3" type="image/svg+xml" aria-label="만두준과 히키 친구들이 모인 만두가게 마을" tabindex="-1"></object>
+ <div class="sign"><div><h1>만두준의 히키마을</h1><p>3040 히키들의 동고동락</p></div></div></div>
 <div class="wrap">
 <aside>
  <div class="box prof"><img class="pimg" src="profile.jpg" alt="만두준 프로필"><h2>만두준</h2><p>히키들의 대장</p>
+  <div class="visit"><span>TODAY<b id="vT">-</b></span><span>TOTAL<b id="vA">-</b></span></div>
   <div class="stat"><span><b id="sP">0</b>글</span><span><b id="sC">0</b>댓글</span><span><b id="sL">0</b>공감</span></div></div>
  <div class="box"><h3>카테고리</h3><div class="cat" id="cats"></div></div>
  <div class="box"><h3>최근 글</h3><div class="recent" id="recent"><span class="meta">아직 없어요</span></div></div>
@@ -147,18 +180,29 @@ const COLORS = ['#e8743b', '#3f7f6e', '#5b6abf', '#c05c8a', '#b08a2e', '#4d8fc0'
 const av = n => { let h = 0; for (const c of String(n)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return `<span class="av" style="background:${COLORS[h % COLORS.length]}">${esc(String(n).slice(0, 1))}</span>`; };
 const day = d => { const x = new Date(d); return `${x.getFullYear()}. ${x.getMonth() + 1}. ${x.getDate()}.`; };
 
-async function enter(p) {
+async function enter(p, quiet) {
   if (!(await rpc('check_pw', { pw: p }))) return false;
   PW = p; try { sessionStorage.setItem('pw', p); } catch (e) {}
-  $('#gate').hidden = true; $('#gate').style.display = 'none'; $('#app').hidden = false; $('#app').style.display = 'block';
-  drawCats(); route(); side(); return true;
+  $('#app').hidden = false; $('#app').style.display = 'block';
+  const g = $('#gate');
+  if (quiet) { g.hidden = true; g.style.display = 'none'; }
+  else {
+    g.classList.add('open');
+    const w = document.createElement('div'); w.className = 'welcome'; w.textContent = '어서 와요, 히키마을에!'; document.body.append(w);
+    setTimeout(() => { g.hidden = true; g.style.display = 'none'; }, 1400);
+    setTimeout(() => w.remove(), 2600);
+  }
+  drawCats(); route(); side(); count(); return true;
+}
+async function count() {
+  try { const c = await rpc('visit', { pw: PW, me: ME }); $('#vT').textContent = +c.today; $('#vA').textContent = +c.total; } catch (e) {}
 }
 $('#gf').onsubmit = async e => {
   e.preventDefault(); $('#ge').textContent = '확인 중…';
   try { $('#ge').textContent = (await enter($('#gp').value.trim())) ? '' : '비밀번호가 틀렸어요.'; } catch (x) { $('#ge').textContent = '연결 오류: ' + x.message; }
 };
 $('#gs').onclick = () => { const s = $('#gp').classList.toggle('show'); $('#gs').textContent = s ? '숨기기' : '보기'; };
-if (PW) enter(PW).catch(() => {});
+if (PW) enter(PW, true).catch(() => {});
 
 const CATS = ['히키들은 푸르다', '자유생각 게시판', '위스키 리뷰', '만두생각'];
 const catKey = c => 'cat-' + (CATS.indexOf(c) + 1);

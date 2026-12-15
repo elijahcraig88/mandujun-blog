@@ -56,7 +56,7 @@
  <circle cx="403" cy="195" r="4" fill="#fff" opacity=".7"/><circle cx="787" cy="195" r="4" fill="#fff" opacity=".7"/>
  <path d="M404 162l10-10 10 4" fill="#6db04f" class="o"/><path d="M796 162l-10-10-10 4" fill="#6db04f" class="o"/>
  <!-- 지붕 위 흰 친구 (손 흔듦) -->
- <g transform="translate(700 104)">
+ <g transform="translate(780 86)">
   <circle class="o" r="14" fill="#fff"/><circle cx="-5" cy="-2" r="2.4" fill="#4a3228"/><path class="t" d="M3-2l5-3M3-2l5 2"/><path class="t" d="M-4 6q4 3 8 0"/>
   <path class="t" d="M0 14v22M0 36l-9 14M0 36l9 14M0 22l-14 6"/><path class="t wave" d="M0 22l14-12"/>
  </g>
