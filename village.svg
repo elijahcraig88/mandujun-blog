@@ -8,11 +8,11 @@
   .t{fill:none;stroke:#4a3228;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
   .steam{fill:none;stroke:#fff;stroke-width:7;stroke-linecap:round;opacity:.85;animation:rise 3.2s ease-in-out infinite}
   .steam.b{animation-delay:1.1s}.steam.c{animation-delay:2.1s}
-  @keyframes rise{0%{transform:translateY(10px);opacity:0}30%{opacity:.85}100%{transform:translateY(-38px);opacity:0}}
+  @keyframes rise{0%{translate:0 10px;opacity:0}30%{opacity:.85}100%{translate:0 -38px;opacity:0}}
   .bob{animation:bob 2.6s ease-in-out infinite}.bob.d{animation-delay:.8s}.bob.e{animation-delay:1.5s}
-  @keyframes bob{50%{transform:translateY(-6px)}}
+  @keyframes bob{50%{translate:0 -6px}}
   .float{animation:float 6s ease-in-out infinite}
-  @keyframes float{50%{transform:translate(14px,-6px)}}
+  @keyframes float{50%{translate:14px -6px}}
   .wave{transform-box:fill-box;transform-origin:10% 90%;animation:wave 1.4s ease-in-out infinite}
   @keyframes wave{50%{transform:rotate(-22deg)}}
   .twk{animation:twk 2s ease-in-out infinite}.twk.d{animation-delay:.7s}
@@ -71,7 +71,7 @@
 <path d="M0 286h1200" stroke="#c99566" stroke-width="4"/>
 
 <!-- 찜기 + 김 -->
-<g transform="translate(600 312)">
+<g transform="translate(600 284)">
  <path class="steam" d="M-20 -34q-10-14 0-26t0-26"/><path class="steam b" d="M6 -34q-10-14 0-26t0-26"/><path class="steam c" d="M30 -34q-10-14 0-26t0-26"/>
  <rect class="o" x="-52" y="-34" width="104" height="22" rx="6" fill="#e9c27e"/><rect class="o" x="-52" y="-12" width="104" height="22" rx="6" fill="#ddb06a"/>
  <path d="M-46-23h92M-46-1h92" stroke="#b98a48" stroke-width="2"/>
