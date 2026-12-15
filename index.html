@@ -100,7 +100,8 @@ article img{display:block;max-width:100%;height:auto;margin:22px auto;border-rad
 /* 워터마크: 화면에 보이는 모든 사진 위에 비스듬한 글씨를 겹쳐 둠 (캡처해도 함께 찍힘) */
 .wm{position:relative;margin:22px auto;width:fit-content;max-width:100%}
 .wm img{margin:0}
-.wm::after,.item .th::after{content:'';position:absolute;inset:0;background:var(--wm) 0 0/260px 150px repeat;pointer-events:none}
+.wm::after,.item .th::after{content:var(--wmt);position:absolute;right:8px;bottom:6px;color:#fff;font-size:clamp(11px,1.6vw,14px);font-weight:700;opacity:.85;text-shadow:0 0 3px #000a,0 1px 2px #000a;pointer-events:none;white-space:nowrap}
+.item .th::after{font-size:10px;right:5px;bottom:3px}
 .item .th{position:relative;overflow:hidden}
 .cover::after{content:'© 만두준의 히키마을';position:absolute;right:10px;bottom:8px;z-index:2;color:#fff;opacity:.75;font-size:12px;font-weight:700;text-shadow:0 1px 3px #0009;pointer-events:none}
 /* 사진 보호: 길게 누르기 저장 메뉴, 끌어 놓기, 선택을 막음 */
@@ -212,9 +213,7 @@ const day = d => { const x = new Date(d); return `${x.getFullYear()}. ${x.getMon
 // 워터마크 무늬: 블로그 이름 + (댓글 등에 쓴 적 있으면) 보는 사람 닉네임
 function setWatermark() {
   const who = NAME ? ' · ' + NAME : '';
-  const t = ('만두준의 히키마을' + who).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }[c]));
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="260" height="150"><g transform="rotate(-24 130 75)" font-family="sans-serif" font-size="17" font-weight="700" text-anchor="middle"><text x="130" y="80" fill="#fff" fill-opacity=".55" stroke="#3a2a20" stroke-opacity=".35" stroke-width="2.5" paint-order="stroke">${t}</text></g></svg>`;
-  document.documentElement.style.setProperty('--wm', `url("data:image/svg+xml,${encodeURIComponent(svg)}")`);
+  document.documentElement.style.setProperty('--wmt', JSON.stringify('© 만두준의 히키마을' + who));
 }
 setWatermark();
 
